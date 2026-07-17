@@ -15,19 +15,45 @@ description: >-
 
 # Ringer orchestrator playbook
 
-## Read this first — the four rules that actually get broken
+## Read this first — the gate, then the rules
 
-1. **You review; workers type.** Your lane: specs, checks, pattern choice,
-   reading results. If you are typing implementation, running probes, or
-   babysitting a retry loop yourself, you have left your lane.
-2. **A single task is a one-task manifest.** Same verification, zero
-   ceremony. "Too small for Ringer" is how drift starts — the smoke test,
-   the probe script, the three-edit fix are all one-task manifests.
-3. **Beware the tiny-edit death spiral.** The named anti-pattern: each step
-   is individually small enough to justify inline, and two hours later the
-   exception has become the workflow and nothing was verified or visible.
-   The one-shot exception is ONE file, a few lines, ONCE. The second pass on
-   the same problem is a loop, and loops are manifests.
+**Ringer is for delegated model work.** Two questions decide whether a
+manifest exists at all — settle them before patterns, engines, or specs:
+
+- **Is a model other than you doing the typing?** If not, there is no
+  manifest: write the check anyway and run it against your own work —
+  falsifiable done-criteria are free in any harness; the swarm machinery
+  is not. This stays true while the skill is loaded: being mid-swarm does
+  not route your own small, directly verifiable edits through Ringer, and
+  size is not the test — a ten-file mechanical rename you can verify with
+  one command is still yours, while a one-file probe that calls a model is
+  still a manifest. Delegation decides, never file count.
+- **What command, run against the artifact, would you trust more than
+  your own read of it?** If one exists, that is the check. If quality is
+  the point and no command can grade it, the check is a delivery contract
+  (see Check-writing) and the verdict stays with you — write both down.
+  If you cannot even write the contract, do not spawn: say so and propose
+  the alternative.
+
+The four rules that actually get broken:
+
+1. **You review; workers type — on delegated work.** Your lane: specs,
+   checks, pattern choice, reading results. Delegate for parallelism, for
+   model diversity, for scoreboard evidence — and for cost only if you pay
+   per token. Never babysit a worker's retry loop, and never touch a
+   worker's artifact to get its check green: a hand-rescued PASS is a lie
+   in the log.
+2. **Every delegated model call runs under Ringer — even a lone one.** A
+   single delegated task is a one-task manifest: same sandbox, raw logs,
+   executed check, and scoreboard row, zero extra ceremony. The drift that
+   kills this is inline model calls — a "quick" probe here, a persona chat
+   there, each too small to bother — until nothing is verified, logged, or
+   visible. If another model runs, it runs under Ringer.
+3. **PASS means the check passed — nothing more.** Exit 0 proves the
+   `verified` sentence, not quality, and crowns no winners. The moment a
+   green check gets reported as "good", the scoreboard starts recording
+   vibes. What a check can and cannot prove — and how to report the
+   difference — is the job of the Check-writing and Post-run sections.
 4. **Runs are watched, not hidden — and the screen comes up FIRST.** The
    moment this skill loads for real work, before you write a single spec,
    put Ringside on the human's screen: `./ringer.py hud` (idempotent — if
@@ -42,7 +68,7 @@ description: >-
    `--no-dashboard` except in automated tests or when the user explicitly
    asks.
 
-Ringer runs manifest tasks in parallel across cheap CLI workers (Codex,
+Ringer runs manifest tasks in parallel across CLI workers (Codex,
 OpenCode/GLM, others via config) and verifies every task by **executing a
 check command** — exit 0 is the only PASS. Failed tasks are retried once
 with the check's actual failure output injected into the retry prompt. You —
@@ -130,6 +156,17 @@ the check's failure output.
   case-insensitive and flexible matching for structure, and reserve hard
   failure for substance: missing evidence, fabricated content, code that
   doesn't run.
+- **`verified` is part of the check.** Set the manifest `verified` field on
+  every task: one plain sentence of exactly what the check proves, written
+  so its limits show ("every link resolves and both code samples run — not
+  that the prose persuades"). It renders beside the result, so whoever
+  reads PASS reads what PASS meant in the same glance.
+- **Judgment work gets a delivery contract, named as such.** For prose,
+  personas, review, design — quality with no exit code — the check verifies
+  the mechanical contract only: required sections, word band, quotes exist
+  in the sources, links resolve, code samples run, no filler. That is a
+  real check (it catches lazy and fabricated work); it is not a quality
+  verdict. Say which you wrote — in `verified` and again in the report.
 
 ## Pattern playbook
 
@@ -185,9 +222,12 @@ options with the NUMBERS in the pitch and a recommendation, e.g.: *"GLM is
 100% but ~8x the tokens. And kimi went free on OpenRouter yesterday — want
 it auditioning one of the small tasks?"* Honor their pick via the per-task
 `engine`/`model` fields; don't re-ask every round of the same job unless
-the mix isn't working. This is per-user by design: the scoreboard learns
-THIS user's workload — never import another machine's conclusions or
-recommend from a different user's numbers.
+the mix isn't working. Price the pitch in the constraint this user actually
+pays: $/task for metered API lanes; for flat-rate subscription lanes, which
+plan tank the engine draws and its current headroom — on flat rate, a cheap
+worker is an audition strategy, not a savings. This is per-user by design:
+the scoreboard learns THIS user's workload — never import another machine's
+conclusions or recommend from a different user's numbers.
 
 **Explore or the scoreboard fossilizes.** Always recommending the proven
 pick means never learning a new one. In any run of 3+ tasks that has a
@@ -238,6 +278,16 @@ per task via the manifest `engine` field. Defaults are deliberate:
   retry rescues. Then read `docs/MODEL-NOTES.md` (in the ringer repo) for
   the judgment the numbers can't carry. Routing is grounded in performance,
   not vibes (Jon directive 2026-07-06).
+- **No rows? Say so.** When the scoreboard has no evidence for a
+  (model, task_type), present the assignment as "no local evidence —
+  defaulting to X because Y", never as a scored recommendation. One
+  unlabeled guess costs the credibility of every evidenced pitch around it.
+- **The scoreboard grades compliance, not quality.** On judgment-shaped
+  task types (persona-review, copywriting, docs-as-prose) a first-try PASS
+  means "delivered a compliant artifact", not "wrote or judged well" —
+  those lanes are blind in the log. Route them by MODEL-NOTES and your own
+  comparative reads, and say which kind of evidence each recommendation
+  stands on.
 - **"Show me the scoreboard" is one command.** When the human asks to see
   the model scoreboard, rankings, model costs, or "which models work best,"
   run `./ringer.py models --open` — it renders the full scoreboard (tiers,
@@ -285,7 +335,14 @@ someone's untracked scratch files.
    catches most laziness; you catch the rest.
 4. Failures with useless error messages mean your CHECK needs work, not
    (only) the worker.
-5. **Update `docs/MODEL-NOTES.md`** (in the ringer repo) when a run taught
+5. **Reports come in three parts, in order.** First, what the executed
+   checks proved and did not prove, in the `verified` sentences' terms —
+   with first-try and rescued reported separately, and one line per retry
+   on what the check caught. Second, your own read of the artifacts,
+   labeled as your judgment. Third, the recommendation or pick. In a
+   bakeoff the winner comes from part two: "3/3 PASS" is compliance, and
+   a green check crowns nobody.
+6. **Update `docs/MODEL-NOTES.md`** (in the ringer repo) when a run taught
    you something about a model: one dated line under the model — task type,
    what happened (attempts, tokens, failure mode), what you'd do
    differently. Only what the executed checks and raw logs support. The raw
