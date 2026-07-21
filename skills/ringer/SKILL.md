@@ -242,7 +242,7 @@ ask so the human can veto it. Promotion ladder (computed by --explore):
 untested → probation (some evidence) → proven for a task_type (3+ tasks,
 first-try ≥ 0.67). Proven models earn bigger lanes in that type and an
 audition one rung up in adjacent types; repeated first-attempt failures end
-the audition — record the demotion in Agent-Ringer's `docs/model-notebook.md`
+the audition — record the demotion in Agent-Argus's `docs/model-notebook.md`
 (never in the ringer clone) so the next orchestrator doesn't re-run the
 experiment.
 
@@ -276,7 +276,7 @@ per task via the manifest `engine` field. Defaults are deliberate:
   `./ringer.py models` (optionally `--task-type <type>`) — the local
   scoreboard aggregating every executed-check outcome per (model,
   task_type): first_try_pass_rate is the routing signal; pass_rate includes
-  retry rescues. Then read `docs/model-notebook.md` (Agent-Ringer, the
+  retry rescues. Then read `docs/model-notebook.md` (Agent-Argus, the
   periphery notebook) for the judgment the numbers can't carry — upstream's
   `docs/MODEL-NOTES.md` still exists in the clone but is upstream's own
   generic content, not this project's accumulated judgment. Routing is
@@ -345,7 +345,7 @@ someone's untracked scratch files.
    labeled as your judgment. Third, the recommendation or pick. In a
    bakeoff the winner comes from part two: "3/3 PASS" is compliance, and
    a green check crowns nobody.
-6. **Update `docs/model-notebook.md` in Agent-Ringer** (the periphery
+6. **Update `docs/model-notebook.md` in Agent-Argus** (the periphery
    notebook) when a run taught you something about a model: one dated
    line under the model — task type, what happened (attempts, tokens,
    failure mode), what you'd do differently. Only what the executed
@@ -370,11 +370,11 @@ engine and invocation changes must keep all four.
 - **Steering**: per-model rules in `~/.ringer/steering/profiles/` are
   injected into worker prompts automatically; observations accumulate in
   `steering/observations/`. Canonical profiles are versioned in
-  Agent-Ringer `steering/profiles/` — edit there, then copy. Promote an
+  Agent-Argus `steering/profiles/` — edit there, then copy. Promote an
   observation to a rule only via that reviewed canon, never by editing the
   install dir alone. Non-injectable knowledge goes to
   `docs/model-notebook.md`, not steering.
-- **Updating Ringer**: `scripts/update-ringer` (Agent-Ringer) is the ONLY
+- **Updating Ringer**: `scripts/update-ringer` (Agent-Argus) is the ONLY
   way core moves — it pins the reviewed OID. Never `git pull` in the
   clone; never run upstream's `self-update` directly (its up-to-date check
   passes diverged clones and it exits 0 on fetch errors).
