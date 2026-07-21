@@ -354,3 +354,20 @@ someone's untracked scratch files.
 Stdin closed (`< /dev/null`); sandbox mode explicit; verification executes
 the artifact; logs carry raw worker output only. These are load-bearing —
 engine and invocation changes must keep all four.
+
+## New upstream capabilities (reconciled at 4ac3791, 2026-07-21)
+
+- **Baseline mode**: `run --baseline` executes every check against the
+  unmodified tree first. Use it on a manifest's FIRST run — a check that
+  passes at baseline is vacuous and the task spec must change.
+- **Steering**: per-model rules in `~/.ringer/steering/profiles/` are
+  injected into worker prompts automatically; observations accumulate in
+  `steering/observations/`. Canonical profiles are versioned in
+  Agent-Ringer `steering/profiles/` — edit there, then copy. Promote an
+  observation to a rule only via that reviewed canon, never by editing the
+  install dir alone. Non-injectable knowledge goes to
+  `docs/model-notebook.md`, not steering.
+- **Updating Ringer**: `scripts/update-ringer` (Agent-Ringer) is the ONLY
+  way core moves — it pins the reviewed OID. Never `git pull` in the
+  clone; never run upstream's `self-update` directly (its up-to-date check
+  passes diverged clones and it exits 0 on fetch errors).
