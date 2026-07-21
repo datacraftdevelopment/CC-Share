@@ -242,8 +242,9 @@ ask so the human can veto it. Promotion ladder (computed by --explore):
 untested → probation (some evidence) → proven for a task_type (3+ tasks,
 first-try ≥ 0.67). Proven models earn bigger lanes in that type and an
 audition one rung up in adjacent types; repeated first-attempt failures end
-the audition — record the demotion in MODEL-NOTES so the next orchestrator
-doesn't re-run the experiment.
+the audition — record the demotion in Agent-Ringer's `docs/model-notebook.md`
+(never in the ringer clone) so the next orchestrator doesn't re-run the
+experiment.
 
 **OpenCode is the harness; the model is a manifest field.** Unless a model
 ships its own first-class harness (Codex does), it runs through the
