@@ -275,9 +275,11 @@ per task via the manifest `engine` field. Defaults are deliberate:
   `./ringer.py models` (optionally `--task-type <type>`) — the local
   scoreboard aggregating every executed-check outcome per (model,
   task_type): first_try_pass_rate is the routing signal; pass_rate includes
-  retry rescues. Then read `docs/MODEL-NOTES.md` (in the ringer repo) for
-  the judgment the numbers can't carry. Routing is grounded in performance,
-  not vibes (Jon directive 2026-07-06).
+  retry rescues. Then read `docs/model-notebook.md` (Agent-Ringer, the
+  periphery notebook) for the judgment the numbers can't carry — upstream's
+  `docs/MODEL-NOTES.md` still exists in the clone but is upstream's own
+  generic content, not this project's accumulated judgment. Routing is
+  grounded in performance, not vibes (Jon directive 2026-07-06).
 - **No rows? Say so.** When the scoreboard has no evidence for a
   (model, task_type), present the assignment as "no local evidence —
   defaulting to X because Y", never as a scored recommendation. One
@@ -342,10 +344,14 @@ someone's untracked scratch files.
    labeled as your judgment. Third, the recommendation or pick. In a
    bakeoff the winner comes from part two: "3/3 PASS" is compliance, and
    a green check crowns nobody.
-6. **Update `docs/MODEL-NOTES.md`** (in the ringer repo) when a run taught
-   you something about a model: one dated line under the model — task type,
-   what happened (attempts, tokens, failure mode), what you'd do
-   differently. Only what the executed checks and raw logs support. The raw
+6. **Update `docs/model-notebook.md` in Agent-Ringer** (the periphery
+   notebook) when a run taught you something about a model: one dated
+   line under the model — task type, what happened (attempts, tokens,
+   failure mode), what you'd do differently. Only what the executed
+   checks and raw logs support. NEVER write into the ringer clone (any
+   tracked edit blocks `scripts/update-ringer`); genuinely
+   worker-injectable rules go to the steering canon instead
+   (`steering/profiles/` → cp to `~/.ringer/steering/profiles/`). The raw
    numbers took care of themselves — every attempt already landed in the
    local model log (`./ringer.py models` to see the updated scoreboard).
 
